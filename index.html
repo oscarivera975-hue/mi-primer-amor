@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Melissa ✨ - Un pequeño reto</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #c27b7b;
+            --secondary: #e8b4b4;
+            --bg-gradient: linear-gradient(135deg, #fff0f0 0%, #fce3e3 100%);
+            --text-dark: #4a3b3b;
+            --text-light: #7a6262;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ----- PANTALLA DEL JUEGO ----- */
+        #game-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .game-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5em;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .game-subtitle {
+            font-size: 1.1em;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            grid-gap: 15px;
+            perspective: 1000px;
+            margin-bottom: 40px;
+        }
+
+        .memory-card {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            cursor: pointer;
+        }
+
+        .memory-card.flip {
+            transform: rotateY(180deg);
+            pointer-events: none;
+        }
+
+        .front-face, .back-face {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            border-radius: 12px;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .front-face {
+            background: white;
+            transform: rotateY(180deg);
+        }
+
+        .back-face {
+            background: var(--primary);
+            color: white;
+            font-size: 30px;
+        }
+
+        #unlock-btn {
+            display: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background: #a1d1a1;
+            color: #2b532b;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(161, 209, 161, 0.4);
+            animation: pulse 1.5s infinite;
+            font-weight: 600;
+        }
+
+        /* ----- CARTA PRINCIPAL ----- */
+        #main-content {
+            display: none;
+            max-width: 900px;
+            width: 100%;
+            padding: 50px 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1.5s ease, transform 1.5s ease;
+        }
+
+        header { text-align: center; margin-bottom: 60px; }
+        header h1 { font-family: 'Playfair Display', serif; font-size: 3.5em; color: var(--primary); margin-bottom: 10px; }
+        header p { font-size: 1.2em; color: var(--text-light); font-style: italic; }
+
+        .story-section {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            backdrop-filter: blur(10px);
+            border-left: 5px solid var(--primary);
+            transition: transform 0.3s;
+        }
+
+        .story-section:hover {
+            transform: translateY(-5px);
+        }
+
+        .story-section h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .story-section p {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: var(--text-dark);
+        }
+
+        /* Galería Polaroid */
+        .polaroid-gallery {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 60px;
+        }
+
+        .polaroid {
+            width: 200px;
+            background: #fff;
+            padding: 10px 10px 25px 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transform: rotate(-3deg);
+            transition: transform 0.3s, z-index 0.3s;
+            cursor: pointer;
+        }
+        
+        .polaroid:nth-child(even) { transform: rotate(4deg); }
+        .polaroid:hover { transform: scale(1.1) rotate(0deg); z-index: 10; box-shadow: 0 12px 30px rgba(0,0,0,0.2); }
+        .polaroid img { width: 100%; height: 180px; object-fit: cover; background: #ffe8e8; }
+        .polaroid-caption { text-align: center; font-family: 'Dancing Script', cursive; font-size: 1.2em; margin-top: 10px; color: #555; }
+
+        /* Pregunta Final - INTERACTIVA */
+        .final-proposal {
+            text-align: center;
+            margin-top: 50px;
+            padding: 60px 40px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(194, 123, 123, 0.2);
+            position: relative;
+        }
+
+        .final-proposal h2 { font-family: 'Playfair Display', serif; font-size: 2.5em; color: var(--primary); margin-bottom: 20px; }
+        .final-proposal p { font-size: 1.3em; margin-bottom: 40px; }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            min-height: 80px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            transition: 0.2s;
+        }
+
+        .btn-yes { background: var(--primary); color: white; box-shadow: 0 10px 20px rgba(194,123,123,0.3); z-index: 5; }
+        .btn-yes:hover { transform: scale(1.1); background: #a86262; }
+        
+        .btn-no { background: #eee; color: #666; position: relative; } /* Se vuelve absolute con JS */
+
+        .signature { margin-top: 40px; font-family: 'Dancing Script', cursive; font-size: 2em; color: var(--text-light); }
+        .location { font-size: 0.4em; font-family: 'Poppins', sans-serif; color: #aaa; display: block; margin-top: 10px; }
+
+        /* YouTube Player Oculto */
+        #youtube-player { display: none; }
+
+        /* Animaciones */
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        
+        /* Corazones/Confeti */
+        .particle { position: fixed; pointer-events: none; z-index: 9999; animation: fall 3s linear forwards; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+
+        @media (max-width: 600px) {
+            .memory-game { grid-template-columns: repeat(4, 65px); grid-gap: 10px; }
+            .memory-card { width: 65px; height: 65px; }
+            .front-face, .back-face { font-size: 25px; }
+            header h1 { font-size: 2.5em; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE YOUTUBE (Se activa al ganar el juego) -->
+    <!-- INSTRUCCIÓN: Cambia TU_ID_DE_YOUTUBE por el ID del video de la canción que quieres. 
+         Por ejemplo, para "https://youtu.be/MMxHDM83nF8?si=XJnfXuFM8H9Yx1st" -->
+    <div id="youtube-player"></div>
+
+    <!-- FASE 1: EL MINIJUEGO -->
+    <div id="game-screen">
+        <h1 class="game-title">Tengo algo para ti...</h1>
+        <p class="game-subtitle">Pero primero, demuéstrame tu memoria. Encuentra las 4 parejas para desbloquear tu sorpresa. 🧩</p>
+        
+        <div class="memory-game" id="memory-game">
+            <!-- Las cartas se generan con JavaScript -->
+        </div>
+
+        <button id="unlock-btn" onclick="unlockLetter()">¡Ganaste! Desbloquear Carta 🔓</button>
+    </div>
+
+    <!-- FASE 2: LA CARTA -->
+    <div id="main-content">
+        <header>
+            <h1>Nuestra segunda oportunidad</h1>
+            <p>Hecho con todo mi corazón, esfuerzo y dedicación. Para ti, Melissa.</p>
+        </header>
+
+        <div class="polaroid-gallery">
+            <div class="polaroid">
+                <img src="https://web.whatsapp.com/be4d789f-b186-4226-a635-4977e6540a86" alt="Foto 1" onerror="this.style.display='none'">
+                <div class="polaroid-caption">Nuestro inicio 🧸</div>
+            </div>
+            <div class="polaroid">
+                <img src="foto2.jpg" alt="Foto 2" onerror="this.style.display='none'">
+                <div class="polaroid-caption">Tu sonrisa 👀</div>
+            </div>
+            <div class="polaroid">
+                <img src="foto3.jpg" alt="Foto 3" onerror="this.style.display='none'">
+                <div class="polaroid-caption">Tú y yo ❤️‍🩹</div>
+            </div>
+        </div>
+
+        <div class="story-section">
+            <h2>🧸 1. Una conexión que no se apaga</h2>
+            <p>Sé que hemos estado a distancia y que todo ha sido virtual últimamente, pero lo que siento por ti es más fuerte que cualquier conexión. Eres esa notificación que siempre espero ver en mi pantalla y la única persona que, con un mensaje, tiene el poder de alegrarme el día por completo.</p>
+        </div>
+
+        <div class="story-section">
+            <h2>✈️ 2. Construyendo desde cero</h2>
+            <p>He estado trabajando duro, esforzándome todos los días para ser mi mejor versión, con la misma disciplina que le pongo a mis entrenamientos. Pero de todas mis metas, recuperar lo nuestro es la principal. Así como calculo y armo las cosas pieza por pieza con paciencia para que funcionen perfecto y vuelen alto, quiero que reconstruyamos nuestra historia desde cero, sin afanes, haciendo que esta vez sea inquebrantable.</p>
+        </div>
+
+        <div class="story-section">
+            <h2>🎯 3. Mi único objetivo</h2>
+            <p>A veces uno falla el tiro y comete errores, lo reconozco. Pero de todos los objetivos a los que podría apuntar en mi vida, tú eres el único centro que me niego rotundamente a perder. Quiero apuntar bien esta vez, demostrarte mi madurez y hacerte sentir tan especial como realmente eres.</p>
+        </div>
+
+        <div class="final-proposal">
+            <h2>Me gustas como el primer día, Melissa.</h2>
+            <p>¿Te atreverías a ser mi equipo y a intentarlo una vez más conmigo? 🥺</p>
+            
+            <div class="buttons">
+                <button class="btn btn-yes" onclick="celebrate()">Sí, quiero intentarlo ❤️</button>
+                <button class="btn btn-no" id="btn-no">No estoy segura</button>
+            </div>
+
+            <div class="signature">
+                Con todo mi amor,<br>Oscar.
+                <span class="location">Desde Villavicencio, pensando en ti.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE LA LÓGICA (Juego, YouTube API, Botón Escapista) -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        /* --- 1. CONFIGURACIÓN DE YOUTUBE --- */
+        let player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '0',
+                width: '0',
+                // INSTRUCCIÓN: AQUÍ ABAJO PON EL ID DE LA CANCIÓN DE YOUTUBE
+                // Por ejemplo, para AYAYAY de Jorge Cuellar, busca su ID en el link de YouTube.
+                // Dejé un lofi romántico de fondo por defecto.
+                videoId: 'https://youtu.be/MMxHDM83nF8?si=XJnfXuFM8H9Yx1st', 
+                playerVars: { 'autoplay': 0, 'controls': 0 },
+            });
+        }
+
+        /* --- 2. LÓGICA DEL JUEGO DE MEMORIA --- */
+        const emojis = ['🧸', '🧸', '✈️', '✈️', '🎯', '🎯', '❤️', '❤️'];
+        let hasFlippedCard = false;
+        let lockBoard = false;
+        let firstCard, secondCard;
+        let matches = 0;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function createBoard() {
+            const gameBoard = document.getElementById('memory-game');
+            const shuffledEmojis = shuffle(emojis);
+            
+            shuffledEmojis.forEach(emoji => {
+                const card = document.createElement('div');
+                card.classList.add('memory-card');
+                card.dataset.framework = emoji;
+                
+                card.innerHTML = `
+                    <div class="front-face">${emoji}</div>
+                    <div class="back-face">?</div>
+                `;
+                
+                card.addEventListener('click', flipCard);
+                gameBoard.appendChild(card);
+            });
+        }
+
+        function flipCard() {
+            if (lockBoard) return;
+            if (this === firstCard) return;
+
+            this.classList.add('flip');
+
+            if (!hasFlippedCard) {
+                hasFlippedCard = true;
+                firstCard = this;
+                return;
+            }
+
+            secondCard = this;
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            let isMatch = firstCard.dataset.framework === secondCard.dataset.framework;
+            isMatch ? disableCards() : unflipCards();
+        }
+
+        function disableCards() {
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            matches++;
+            resetBoard();
+            
+            if (matches === 4) {
+                setTimeout(() => {
+                    document.getElementById('unlock-btn').style.display = 'block';
+                }, 500);
+            }
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+            setTimeout(() => {
+                firstCard.classList.remove('flip');
+                secondCard.classList.remove('flip');
+                resetBoard();
+            }, 1000);
+        }
+
+        function resetBoard() {
+            [hasFlippedCard, lockBoard] = [false, false];
+            [firstCard, secondCard] = [null, null];
+        }
+
+        createBoard();
+
+        /* --- 3. TRANSICIÓN A LA CARTA --- */
+        function unlockLetter() {
+            // Reproducir música
+            if (player && player.playVideo) {
+                player.playVideo();
+            }
+
+            // Ocultar juego y mostrar carta
+            const gameScreen = document.getElementById('game-screen');
+            const mainContent = document.getElementById('main-content');
+            
+            gameScreen.style.opacity = '0';
+            setTimeout(() => {
+                gameScreen.style.display = 'none';
+                mainContent.style.display = 'block';
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                    mainContent.style.transform = 'translateY(0)';
+                }, 100);
+            }, 1000);
+        }
+
+        /* --- 4. BOTÓN "NO" ESCAPISTA --- */
+        const btnNo = document.getElementById('btn-no');
+        const buttonsContainer = document.querySelector('.buttons');
+        
+        btnNo.addEventListener('mouseover', () => {
+            btnNo.style.position = 'absolute';
+            // Mover a una posición aleatoria dentro del contenedor
+            const x = Math.random() * (buttonsContainer.offsetWidth - btnNo.offsetWidth);
+            const y = (Math.random() * 100) - 50; // Mover hacia arriba o abajo
+            
+            btnNo.style.left = `${x}px`;
+            btnNo.style.transform = `translateY(${y}px)`;
+        });
+
+        /* --- 5. CELEBRACIÓN FINAL (Lluvia de corazones) --- */
+        function celebrate() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = ['❤️', '✨', '🥰', '🎉'][Math.floor(Math.random() * 4)];
+                    heart.classList.add('particle');
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = '-50px';
+                    heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+                    heart.style.animationDuration = Math.random() * 2 + 2 + 's';
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), 4000);
+                }, i * 100);
+            }
+            setTimeout(() => {
+                alert("¡Sabía que dirías que sí! ❤️ Envíame un mensaje.");
+            }, 1000);
+        }
+    </script>
+    </h5>
+</body>
+</html>
